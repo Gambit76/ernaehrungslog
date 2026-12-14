@@ -302,7 +302,7 @@ details.sec[open] > summary::after{content:"－"}
 
 <script>
 "use strict";
-const APP_VERSION = "v47";
+const APP_VERSION = "v48";
 
 /* ======================================================================
    Stammdaten: Lebensmittel (Werte je 100 g bzw. 100 ml), Vorlagen, Ziele
@@ -342,7 +342,7 @@ const DEFAULT_FOODS = [
   F("magerquark", "Magerquark", "Milchprodukte & Shakes", "100 g", 67, 13, 3.8, 0.2, [["Becher", 250]], [250, "g"], "Mit Sprudelwasser cremig rühren."),
   F("skyr", "Skyr natur", "Milchprodukte & Shakes", "100 g", 63, 11, 4, 0.2, [["Becher", 450]], [250, "g"]),
   F("milch15", "Milch (Halbfett)", "Milchprodukte & Shakes", "100 ml", 47, 3.4, 4.9, 1.5, [["Glas", 200]], [300, "ml"], "Werte der Milch 1,5 %; Milch 1,8 % (z. B. Bärenmarke) zählt genauso."),
-  F("whey", "All Stars Whey Schoko (Pulver)", "Milchprodukte & Shakes", "100 g", 380, 75, 7, 6, [["Scoop", 30]], [1, "Scoop"], "Schätzwert, mit Dose abgleichen."),
+  F("whey", "All Stars Whey Schoko (Pulver)", "Milchprodukte & Shakes", "100 g", 380, 75, 7, 6, [["Scoop", 30]], [1, "Scoop"], "Schätzwert, mit Dose abgleichen. 1 Scoop = 30 g. Menge in Scoops oder Gramm eintragbar, auch nachträglich in der Liste (Tipp auf die Menge)."),
   F("hepafast", "Bodymed Hepafast Vanille (Pulver)", "Milchprodukte & Shakes", "100 g", 360, 38, 30, 6, [["Portion", 33]], [1, "Portion"], "Schätzwert, mit Packung abgleichen."),
   F("blaubeeren", "Blaubeeren (TK)", "Obst, Nüsse & Getreide", "100 g", 57, 0.7, 12, 0.3, [["Handvoll", 60]], [100, "g"]),
   F("banane", "Banane", "Obst, Nüsse & Getreide", "100 g", 95, 1.2, 21, 0.2, [["Stück", 120]], [1, "Stück"], "Stück = essbarer Anteil."),
@@ -429,7 +429,7 @@ const PRESETS = [
   P("s_hafer_milch", "snack", "base", "Haferflocken · Halbfettmilch", [["haferflocken", 50, "g"], ["milch15", 150, "ml"]]),
   P("s_banane", "snack", "base", "Banane", [["banane", 1, "Stück"]]),
   P("s_ei", "snack", "base", "Ei", [["ei", 1, "Stück"]], true),
-  P("s_shake_ganz", "snack", "base", "Whey-Shake (30 g · 300 ml)", [["whey", 1, "Scoop"], ["milch15", 300, "ml"]]),
+  P("s_shake_ganz", "snack", "base", "Whey-Shake (1 Scoop · 300 ml Milch)", [["whey", 1, "Scoop"], ["milch15", 300, "ml"]]),
   P("s_wein_fl", "snack", "base", "Weißwein 1 Flasche", [["grauburgunder", 1, "Flasche"]]),
   // Abend – Bausteine: Eiweiß + Gemüse + Beilage frei kombinieren
   P("a_ei", "abend", "prot", "Ei (Gr. L)", [["ei", 1, "Gr. L"]], true), // mehrfaches Tippen addiert Eier; Öl bewusst nicht dabei
@@ -920,16 +920,38 @@ function qtyPickerHTML(p){
 }
 function openQtyPicker(id){
   const e = entries[id]; if(!e) return;
+  const f = e.fid && FOODS[e.fid];
+  // Lebensmittel mit eigenen Einheiten (z. B. Whey: Scoop oder g): Einheit auch in der Liste umstellbar
+  const units = f && f.units.length && unitGrams(f, e.unit) ? [[baseUnit(f), 1], ...f.units] : null;
+  let unit = e.unit;
   openDlg(`<div class="dlg-head"><h2>${esc(e.name)}</h2><button type="button" data-close>Abbrechen</button></div>
     <div class="dlg-body form">
       ${qtyPickerHTML("q")}
+      ${units ? `<div class="units" id="qUnits">${units.map(([n, g]) => `<button type="button" data-unit="${esc(n)}" aria-pressed="${n === unit}">${esc(n)}${g !== 1 ? ` (${de(g, 1)} ${baseUnit(f)})` : ""}</button>`).join("")}</div>` : ""}
       <div class="preview" id="qPrev"></div>
     </div>
     <div class="dlg-foot"><button class="primary" type="button" id="qOk">Übernehmen</button></div>`);
-  const upd = q => { const m = macrosForEntry(e, q); $("qPrev").textContent = `${de(m.kcal)} kcal · P ${de(m.p, 1)} g · KH ${de(m.c, 1)} g · F ${de(m.f, 1)} g`; $("qOk").disabled = !(q > 0); };
-  qtyPicker("q", e.unit, e.qty, upd);
+  const mac = q => unit === e.unit ? macrosForEntry(e, q) : macrosFor(f, q, unit);
+  const upd = q => { const m = mac(q); $("qPrev").textContent = `${de(m.kcal)} kcal · P ${de(m.p, 1)} g · KH ${de(m.c, 1)} g · F ${de(m.f, 1)} g`; $("qOk").disabled = !(q > 0); };
+  const qp = qtyPicker("q", e.unit, e.qty, upd);
   upd(e.qty);
-  $("qOk").onclick = () => { const q = num($("qQty").value); if(!(q > 0)) return; closeDlg(); changeQty(id, String(q)); };
+  if(units) $("qUnits").onclick = ev => {
+    const b = ev.target.closest("[data-unit]"); if(!b) return;
+    const nu = b.dataset.unit; if(nu === unit) return;
+    // gleiche Menge in der neuen Einheit, auf das Raster gerundet (g: 5er, sonst 0,5er)
+    const grams = (num($("qQty").value) || 0) * unitGrams(f, unit);
+    const raw = grams / unitGrams(f, nu), st = nu === baseUnit(f) ? 5 : 0.5;
+    unit = nu;
+    qp.unit(unit, Math.max(st, Math.round(raw / st) * st));
+    $("qUnits").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.unit === unit));
+  };
+  $("qOk").onclick = () => {
+    const q = num($("qQty").value); if(!(q > 0)) return; closeDlg();
+    if(unit === e.unit){ changeQty(id, String(q)); return; }
+    const m = macrosFor(f, q, unit);
+    queue({t: "put", e: Object.assign({}, e, {qty: q, unit, kcal: r0(m.kcal), p: r1(m.p), c: r1(m.c), f: r1(m.f)})});
+    renderEntry();
+  };
 }
 function openAmount(meal, fid){
   const f = FOODS[fid];
