@@ -2,7 +2,7 @@
 
 Gilt für **Kostentracker** (`Gambit76/kostentracker-pwa`), **Trainingslog** (`Gambit76/trainingslog`) und **Ernährungslog** (`Gambit76/ernaehrungslog`). Diese Datei liegt identisch in allen drei Repos unter `docs/APP-STANDARD.md`. Wer eine App ändert, hält sich daran; wer den Standard ändert, ändert die Datei in allen drei Repos.
 
-Stand: 12.11.2026 (Kostentracker 3.10, Trainingslog v10, Ernährungslog v2)
+Stand: 14.12.2026 (Kostentracker 3.10, Trainingslog v30, Ernährungslog v49)
 
 ## 1. Hell und Dunkel
 
@@ -52,10 +52,11 @@ Die Neutralfarben (`--bg`, `--surface`, `--ink`, `--muted`, `--line`, `--input`)
 ## 4. Einstellungen
 
 - **Zahnrad oben rechts** neben dem App-Titel, 38 × 38 px, in allen Apps gleich.
+- **Versionsnummer im Kopf direkt links neben dem Zahnrad**, dezent: `--f-num`, 12 px, `--muted`, kein Rahmen, `white-space: nowrap`, `flex: none` (der Titel bekommt `min-width: 0`, damit auf schmalen iPhones nichts überläuft). Der Text wird per JavaScript aus der vorhandenen Versionskonstante gesetzt (`APP_VERSION`), nie fest ins Markup geschrieben, damit die Version nur an einer Stelle gepflegt wird.
 - Der Dialog „Einstellungen“ hat in jeder App diese Abschnitte, in dieser Reihenfolge:
   1. **Verbindung**: „Verbindung testen“, Verbindung ändern (URL und Schlüssel/Token)
   2. App-spezifisches (z. B. Kostentracker: Schnellwahl, Setup-Link für Partnerin)
-  3. **App**: Versionsnummer, „App-Cache leeren & aktualisieren“ mit dem Hinweis, dass Einträge und Verbindung erhalten bleiben
+  3. **App**: Versionsnummer (zusätzlich zur Anzeige im Kopf), „App-Cache leeren & aktualisieren“ mit dem Hinweis, dass Einträge und Verbindung erhalten bleiben
 - „App-Cache leeren & aktualisieren“ löscht alle Caches, meldet den Service Worker ab und lädt neu. Offline wird es verweigert. `localStorage` (Verbindung, Warteschlange, Entwürfe) bleibt unberührt.
 - Kein Einstellungs-Link im Seitenfuß.
 
@@ -67,7 +68,7 @@ Die Neutralfarben (`--bg`, `--surface`, `--ink`, `--muted`, `--line`, `--input`)
   - Trainingslog, Ernährungslog: `APP_VERSION` in `index.html` und `VERSION` in `sw.js`
   - Kostentracker: `APP_VERSION` in `app.js`, `CACHE_NAME` in `sw.js`, `?v=` am `app.js`-Script-Tag in `index.html` und `tracker.html`
 - Kostentracker: `tracker.html` ist eine Kopie von `index.html` mit anderem Manifest (ältere Installationen). Nach jeder Änderung an `index.html` neu erzeugen.
-- Die Version wird nur im Einstellungsdialog angezeigt.
+- Die Version wird im Kopf neben dem Zahnrad und im Einstellungsdialog angezeigt, beide aus derselben Konstante (siehe Abschnitt 4).
 
 ## 6. Bewusste Unterschiede
 

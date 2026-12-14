@@ -76,3 +76,4 @@ Im Repo liegen **keine Daten, keine URL und kein Schlüssel**, nur die App-Oberf
 - **v41** – Neues Lebensmittel „Clementine“ unter Obst, Nüsse & Getreide (47 kcal, 0,9 g Protein, 9,5 g KH, 0,2 g Fett je 100 g). Einheiten nach Größe, essbarer Anteil: klein = 50 g, mittel = 70 g, groß = 90 g; Standard 2 mittel
 - **v42** – Lebensmittel „Rama Margarine (60 % Fett)“ ergänzt
 - **v44** – Lean-Bulk-Ziele angehoben (+200 kcal, überwiegend Kohlenhydrate; Gewicht 7-Tage-Schnitt 87,90 → 87,78 kg bei ca. 3.300 kcal/Tag im Log): Kraft/Bike 3.200–3.500 (KH 430–470), Ruhetag 2.900–3.200 (KH 380–420), Gravel 3.450–3.750 (KH 460–500); Eiweiß und Fett unverändert; Reis-Mengen Lean Bulk 150/150/100 g
+- **v49** – Versionsnummer dezent im Kopf neben dem Zahnrad (aus `APP_VERSION`), App-Standard ergänzt
