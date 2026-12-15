@@ -304,7 +304,7 @@ details.sec[open] > summary::after{content:"－"}
 
 <script>
 "use strict";
-const APP_VERSION = "v49";
+const APP_VERSION = "v50";
 
 /* ======================================================================
    Stammdaten: Lebensmittel (Werte je 100 g bzw. 100 ml), Vorlagen, Ziele
@@ -381,7 +381,7 @@ const DEFAULT_FOODS = [
 ];
 
 // Reis-Menge (roh, g) je Phase und Tagestyp für die Abend-Vorlagen
-const RICE = {bulk: {train: 150, gravel: 150, rest: 100}, erhaltung: {train: 100, gravel: 110, rest: 70}, diaet: {train: 70, gravel: 80, rest: 40}};
+const RICE = {bulk: {train: 130, gravel: 130, rest: 80}, erhaltung: {train: 100, gravel: 110, rest: 70}, diaet: {train: 70, gravel: 80, rest: 40}};
 const MEALS = [["fruehstueck", "Frühstück"], ["mittag", "Mittag"], ["snack", "Snacks & Getränke"], ["abend", "Abend"]];
 const MEAL_NAME = Object.fromEntries(MEALS);
 // Gruppen je Mahlzeit: "Basis" = Grundmahlzeit (mehrere Zutaten), "+" = einzelne Bausteine.
@@ -457,10 +457,10 @@ const TYPE_LONG = {train: "Krafttraining / E-Bike", gravel: "Gravelbike", rest: 
 const PHASES = [["bulk", "Lean Bulk"], ["erhaltung", "Erhaltung"], ["diaet", "Mini-Diät"]];
 const PHASE_NAME = Object.fromEntries(PHASES);
 const PHASE_SHORT = {bulk: "Bulk", erhaltung: "Erhalt", diaet: "Diät"}; // kurz für die Auswahl im Kopf
-// Tagesziele [min, max] – aus dem Lean-Bulk- und Phasenplan (Nov 2026)
+// Tagesziele [min, max] – aus dem Lean-Bulk- und Phasenplan (Nov 2026), Lean Bulk zuletzt am 15.12.2026 gesenkt
 const T = (kcal, p, c, f) => ({kcal, p, c, f});
 const TARGETS = {
-  bulk: {train: T([3200, 3500], [170, 190], [430, 470], [80, 95]), gravel: T([3450, 3750], [160, 180], [460, 500], [90, 100]), rest: T([2900, 3200], [170, 190], [380, 420], [80, 90])},
+  bulk: {train: T([3000, 3100], [170, 190], [370, 400], [80, 95]), gravel: T([3300, 3400], [160, 180], [440, 470], [90, 100]), rest: T([2750, 2850], [170, 190], [315, 345], [80, 90])},
   erhaltung: {train: T([2800, 3100], [175, 185], [365, 390], [75, 85]), gravel: T([3100, 3400], [175, 185], [440, 465], [75, 85]), rest: T([2550, 2850], [175, 185], [305, 325], [75, 85])},
   diaet: {train: T([2350, 2650], [180, 190], [270, 295], [65, 75]), gravel: T([2650, 2950], [180, 190], [345, 370], [65, 75]), rest: T([2100, 2400], [180, 190], [210, 230], [65, 75])}
 };
