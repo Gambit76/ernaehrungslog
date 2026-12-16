@@ -80,7 +80,9 @@ header.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:calc
 /* Tagessumme */
 .totals{position:sticky;top:var(--hdr,118px);z-index:4;background:var(--bg);padding:10px 0 8px;margin-top:6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border-bottom:1px solid var(--line)}
 .meter{display:grid;gap:3px;min-width:0}
-.meter .k{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.meter .k{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:flex;justify-content:space-between;align-items:baseline;gap:4px;white-space:nowrap}
+.meter .k .pct{font-family:var(--f-num);font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
+.meter .k .pct.in{color:var(--ok)} .meter .k .pct.over{color:var(--warn)}
 .meter .v{font-family:var(--f-num);font-size:15px;white-space:nowrap}
 .meter .v small{font-size:11px;color:var(--muted);margin-left:2px}
 .meter .t{font-size:11px;color:var(--muted);white-space:nowrap}
@@ -304,7 +306,7 @@ details.sec[open] > summary::after{content:"－"}
 
 <script>
 "use strict";
-const APP_VERSION = "v50";
+const APP_VERSION = "v51";
 
 /* ======================================================================
    Stammdaten: Lebensmittel (Werte je 100 g bzw. 100 ml), Vorlagen, Ziele
@@ -698,8 +700,9 @@ function fixHeader(){ document.documentElement.style.setProperty("--hdr", $("hdr
 function meterHTML(label, v, rng, unit){
   const max = Math.max(rng[1] * 1.15, v);
   const st = status(v, rng);
+  const pct = (v || 0) / ((rng[0] + rng[1]) / 2) * 100; // Anteil am Tagesziel (Mitte des Bereichs)
   return `<div class="meter">
-    <span class="k">${label}</span>
+    <span class="k"><span>${label}</span><span class="pct ${v ? st : ""}" title="Anteil am Tagesziel (Mitte des Zielbereichs)">${de(pct)} %</span></span>
     <span class="v">${de(v)}<small>${unit}</small></span>
     <div class="track"><span class="band" style="left:${rng[0]/max*100}%;width:${(rng[1]-rng[0])/max*100}%"></span><span class="fill ${v ? st : ""}" style="width:${Math.min(100, v/max*100)}%"></span></div>
     <span class="t">${de(rng[0])}–${de(rng[1])}</span>

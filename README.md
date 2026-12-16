@@ -77,3 +77,4 @@ Im Repo liegen **keine Daten, keine URL und kein Schlüssel**, nur die App-Oberf
 - **v42** – Lebensmittel „Rama Margarine (60 % Fett)“ ergänzt
 - **v44** – Lean-Bulk-Ziele angehoben (+200 kcal, überwiegend Kohlenhydrate; Gewicht 7-Tage-Schnitt 87,90 → 87,78 kg bei ca. 3.300 kcal/Tag im Log): Kraft/Bike 3.200–3.500 (KH 430–470), Ruhetag 2.900–3.200 (KH 380–420), Gravel 3.450–3.750 (KH 460–500); Eiweiß und Fett unverändert; Reis-Mengen Lean Bulk 150/150/100 g
 - **v49** – Versionsnummer dezent im Kopf neben dem Zahnrad (aus `APP_VERSION`), App-Standard ergänzt
+- **v51** – Eintragen: Prozentanzeige des Tagesziels je Nährstoff (kcal, Protein, KH, Fett) in der Übersicht oben; Bezug ist die Mitte des Zielbereichs, grün im Zielbereich, rot darüber
