@@ -236,6 +236,27 @@ details.sec[open] > summary::after{content:"－"}
 .setnote{margin:0;font-size:13px;color:var(--muted)}
 #setMsg .banner{margin-top:0}
 .banner.ok{background:var(--ok-soft);color:var(--ok)}
+
+/* Einkauf & Vorrat */
+.shop{display:grid;gap:14px;margin-top:14px}
+.invrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.invrow:first-of-type{border-top:0}
+.invrow .nm{font-weight:500;min-width:0;overflow-wrap:anywhere;line-height:1.25}
+.invrow .st{grid-column:1;font-size:12px;color:var(--muted)}
+.invrow .st button{border:0;background:transparent;padding:0;font-size:12px;color:var(--accent);font-weight:500;min-height:24px}
+.invrow .st .low{color:var(--amber);font-weight:600}
+.stepper{grid-column:2;grid-row:1 / span 2;display:flex;align-items:center;gap:4px}
+.stepper button{width:38px;height:38px;border:1px solid var(--line);background:var(--input);border-radius:8px;font-size:18px;line-height:1;padding:0}
+.stepper span{min-width:28px;text-align:center;font-family:var(--f-num);font-size:16px}
+.stepper span.on{color:var(--accent);font-weight:600}
+.inv-tag{color:var(--accent)}
+.wbars{display:grid;gap:6px}
+.wbar{display:grid;grid-template-columns:64px minmax(0,1fr) 28px;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+.wbar .b{height:12px;border-radius:3px;background:var(--grid);overflow:hidden;display:flex}
+.wbar .b i{display:block;height:100%}
+.wbar .n{text-align:right;font-family:var(--f-num);color:var(--ink)}
+.frozen-q{display:grid;gap:10px}
+.frozen-q .primary,.frozen-q .secondary{width:100%}
 </style>
 </head>
 <body>
@@ -263,6 +284,7 @@ details.sec[open] > summary::after{content:"－"}
         <button class="gear" id="openSettings" type="button" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
         <div class="tabs" role="tablist">
           <button role="tab" id="tEntry" aria-selected="true" data-tab="entry">Eintragen</button>
+          <button role="tab" id="tShop" aria-selected="false" data-tab="shop">Einkauf</button>
           <button role="tab" id="tAna" aria-selected="false" data-tab="ana">Analyse</button>
           <button role="tab" id="tInfo" aria-selected="false" data-tab="info">Info</button>
         </div>
@@ -275,6 +297,7 @@ details.sec[open] > summary::after{content:"－"}
     <div id="banner"></div>
 
     <main id="pEntry"></main>
+    <main id="pShop" hidden></main>
     <main id="pAna" hidden></main>
     <main id="pInfo" hidden></main>
 
@@ -306,7 +329,7 @@ details.sec[open] > summary::after{content:"－"}
 
 <script>
 "use strict";
-const APP_VERSION = "v51";
+const APP_VERSION = "v52";
 
 /* ======================================================================
    Stammdaten: Lebensmittel (Werte je 100 g bzw. 100 ml), Vorlagen, Ziele
@@ -364,6 +387,9 @@ const DEFAULT_FOODS = [
   F("frosta_sommergarten", "Frosta Gemüse Pfanne Sommer Garten", "Beilagen & Gemüse", "100 g", 61, 1.7, 5.2, 3, [["Beutel", 480]], [480, "g"]),
   F("frosta_asiacurry", "Frosta Gemüse Pfanne Style Asia Curry", "Beilagen & Gemüse", "100 g", 56, 1.9, 5.7, 2.4, [["Beutel", 480]], [480, "g"]),
   F("frosta_currykokos", "Frosta Gemüse Pfanne Curry Kokos", "Beilagen & Gemüse", "100 g", 47, 0.7, 3.4, 2, [["Beutel", 480]], [480, "g"], "Vegan."),
+  F("frosta_rotescurry", "Frosta Gemüse Pfanne Rotes Curry", "Beilagen & Gemüse", "100 g", 58, 1.4, 5.3, 3, [["Beutel", 480]], [480, "g"], "Vegan. Werte laut Packung."),
+  F("frosta_toscana", "Frosta Gemüse Pfanne alla Toscana", "Beilagen & Gemüse", "100 g", 43, 1.3, 3.3, 2.3, [["Beutel", 480]], [480, "g"], "Werte laut Packung."),
+  F("frosta_mix_italienisch", "Frosta Gemüse-Mix Italienische Küche", "Beilagen & Gemüse", "100 g", 30, 1.5, 4.1, 0.3, [["Beutel", 600]], [600, "g"], "Ungewürzt, ohne Sauce. Werte laut Packung."),
   F("reis", "Basmati-Vollkornreis (roh)", "Beilagen & Gemüse", "100 g", 350, 8, 74, 2.5, [], [80, "g"], "Rohgewicht."),
   F("nudeln", "Vollkornnudeln (roh)", "Beilagen & Gemüse", "100 g", 350, 13, 64, 2.5, [], [100, "g"], "Rohgewicht."),
   F("suesskartoffel", "Süßkartoffel", "Beilagen & Gemüse", "100 g", 86, 1.6, 20, 0.1, [], [250, "g"]),
@@ -446,6 +472,9 @@ const PRESETS = [
   P("a_gemuese_pur", "abend", "gem", "Gemüse Pfanne Sommer Garten (ohne Öl)", [["frosta_sommergarten", 480, "g"]]),
   P("a_gemuese_asiacurry", "abend", "gem", "Gemüse Pfanne Asia Curry", [["frosta_asiacurry", 480, "g"]]),
   P("a_gemuese_currykokos", "abend", "gem", "Gemüse Pfanne Curry Kokos", [["frosta_currykokos", 480, "g"]]),
+  P("a_gemuese_rotescurry", "abend", "gem", "Gemüse Pfanne Rotes Curry", [["frosta_rotescurry", 480, "g"]]),
+  P("a_gemuese_toscana", "abend", "gem", "Gemüse Pfanne alla Toscana", [["frosta_toscana", 480, "g"]]),
+  P("a_gemuese_mixital", "abend", "gem", "Gemüse-Mix Italienische Küche", [["frosta_mix_italienisch", 600, "g"]]),
   P("a_reis", "abend", "beil", "+ Reis", [["reis", "rice", "g"]]),
   P("a_nudeln", "abend", "beil", "+ Vollkornnudeln", [["nudeln", 80, "g"]]),
   P("a_kartoffeln", "abend", "beil", "+ Kartoffeln", [["kartoffeln", 300, "g"]]),
@@ -468,6 +497,18 @@ const TARGETS = {
 };
 const PROTEIN_MEAL_MIN = 40; // anabole Schwelle je Hauptmahlzeit
 
+// Gefrier-Vorrat (Blätter „Inventar“ und „Lagerbewegungen“). Artikel-ID = Lebensmittel-ID.
+// Ein Abendessen verbraucht eine Packung. Gemüse kommt immer aus dem Vorrat, bei Fleisch/Fisch fragt die App „eingefroren oder frisch?“.
+const INV_DEFAULT = [
+  ["haehnchenbrust", "Hähnchenbrust", "Fleisch"], ["putenschnitzel", "Putenbrust", "Fleisch"], ["lachs", "Lachs", "Fleisch"], ["kabeljau", "Kabeljau", "Fleisch"],
+  ["frosta_italiana", "Gemüsepfanne all'Italiana", "Gemüse"], ["frosta_asiacurry", "Gemüsepfanne Asia Curry", "Gemüse"],
+  ["frosta_sommergarten", "Gemüsepfanne Sommergarten", "Gemüse"], ["frosta_rotescurry", "Gemüsepfanne Rotes Curry", "Gemüse"],
+  ["frosta_toscana", "Gemüsepfanne alla Toscana", "Gemüse"], ["frosta_mix_italienisch", "Gemüsemix Italienische Küche", "Gemüse"],
+  ["frosta_currykokos", "Gemüsepfanne Curry Kokos", "Gemüse"]
+];
+const INV_CATS = [["Fleisch", "Fleisch & Fisch"], ["Gemüse", "Gemüse"]];
+const INV_LOW = 1; // ab diesem Bestand gilt ein Artikel als knapp
+
 /* ======================================================================
    Speicher & Zustand
    ====================================================================== */
@@ -483,6 +524,11 @@ let cfg = LS.get("cfg", null);
 let entries = {};   // id → Eintrag
 let days = {};      // Datum → {type, phase, note}
 let customFoods = {}; // id → Lebensmittel aus dem Sheet
+let inv = {items: {}, moves: {}}; // Gefrier-Vorrat: Artikel aus „Inventar“, Bewegungen aus „Lagerbewegungen“
+let invServer = LS.get("invServer", null); // false = Apps Script kennt den Vorrat noch nicht (Bewegungen bleiben in der Warteschlange)
+let cart = {}; // Einkauf: Artikel-ID → Packungen
+let shopDate = null;
+let extraInv = {}; // im Einkauf neu angelegte Sorten bis zum Speichern
 let outbox = LS.get("outbox", []);
 let lastSync = LS.get("lastSync", null);
 let syncing = false, syncError = null, syncTimer = null;
@@ -589,7 +635,7 @@ function errMsg(e){
 function queue(op){
   applyOp(op);
   // gleiche ID / gleiches Datum: ältere Operation ersetzen
-  const key = o => o.t === "put" ? "e:" + o.e.id : o.t === "del" ? "e:" + o.id : o.t === "day" ? "d:" + o.date : "f:" + (o.f ? o.f.id : o.id);
+  const key = o => o.t === "put" ? "e:" + o.e.id : o.t === "del" ? "e:" + o.id : o.t === "day" ? "d:" + o.date : o.t === "mov" ? "m:" + o.m.id : o.t === "movdel" ? "m:" + o.id : "f:" + (o.f ? o.f.id : o.id);
   const k = key(op);
   outbox = outbox.filter(o => key(o) !== k);
   outbox.push(op);
@@ -605,14 +651,22 @@ function applyOp(op){
   else if(op.t === "day") days[op.date] = {type: op.type, phase: op.phase, note: op.note};
   else if(op.t === "food"){ customFoods[op.f.id] = op.f; FOODS = allFoods(); }
   else if(op.t === "fooddel"){ delete customFoods[op.id]; FOODS = allFoods(); }
+  else if(op.t === "mov") inv.moves[op.m.id] = op.m;
+  else if(op.t === "movdel") delete inv.moves[op.id];
 }
-function persist(){ LS.set("data", {entries, days, foods: customFoods}); }
+function persist(){ LS.set("data", {entries, days, foods: customFoods, inv}); }
 function legacyFix(e){ if(e && (e.fid === "milch18" || e.fid === "milch15")){ e.fid = "milch15"; e.name = "Milch (Halbfett)"; } return e; }
 function ingest(data){
   entries = {}; days = {}; customFoods = {};
   (data.entries || []).forEach(e => { e.ts = e.ts || 0; entries[e.id] = legacyFix(e); });
   (data.days || []).forEach(d => days[d.date] = {type: d.type, phase: d.phase, note: d.note});
   (data.foods || []).forEach(f => customFoods[f.id] = f);
+  inv = {items: {}, moves: {}};
+  invServer = !!data.inv; LS.set("invServer", invServer);
+  if(data.inv){
+    (data.inv.items || []).forEach(i => inv.items[i.id] = i);
+    (data.inv.moves || []).forEach(m => inv.moves[m.id] = m);
+  }
   outbox.forEach(applyOp);
   FOODS = allFoods();
 }
@@ -620,11 +674,14 @@ function loadCache(){
   const c = LS.get("data", null);
   if(!c) return;
   entries = c.entries || {}; Object.values(entries).forEach(legacyFix); days = c.days || {}; customFoods = c.foods || {}; delete customFoods.milch18;
+  inv = c.inv || {items: {}, moves: {}};
   FOODS = allFoods();
 }
+// Vorrats-Bewegungen gehen erst ans Sheet, wenn das Apps Script sie nachweislich kennt (sonst gingen sie verloren)
+function sendable(){ return outbox.filter(o => invServer === true || (o.t !== "mov" && o.t !== "movdel")); }
 async function flush(){
-  if(!outbox.length) return;
-  const batch = outbox.slice();
+  const batch = sendable();
+  if(!batch.length) return;
   try{ await api("apply", {ops: batch}); }
   catch(e){
     if(e.code === "bad_request"){ outbox = outbox.filter(o => !batch.includes(o)); LS.set("outbox", outbox); showBanner("err", errMsg(e)); return; }
@@ -654,7 +711,7 @@ async function sync(){
     if(!isTransient(e)) showBanner("err", errMsg(e), "Erneut versuchen", sync);
   }finally{
     syncing = false; renderSync();
-    if(outbox.length && !syncError){ clearTimeout(syncTimer); syncTimer = setTimeout(sync, 1500); }
+    if(sendable().length && !syncError){ clearTimeout(syncTimer); syncTimer = setTimeout(sync, 1500); }
   }
 }
 
@@ -679,7 +736,7 @@ function renderSync(){
 }
 function setTab(t){
   curTab = t;
-  [["entry","tEntry","pEntry"],["ana","tAna","pAna"],["info","tInfo","pInfo"]].forEach(([k, tb, pn]) => {
+  [["entry","tEntry","pEntry"],["shop","tShop","pShop"],["ana","tAna","pAna"],["info","tInfo","pInfo"]].forEach(([k, tb, pn]) => {
     $(tb).setAttribute("aria-selected", k === t ? "true" : "false");
     $(pn).hidden = k !== t;
   });
@@ -688,6 +745,7 @@ function setTab(t){
 }
 function render(){
   if(curTab === "entry") renderEntry();
+  else if(curTab === "shop") renderShop();
   else if(curTab === "ana") renderAna();
   else renderInfo();
   fixHeader();
@@ -759,11 +817,12 @@ function renderEntry(){
 }
 function itemHTML(e){
   const f = e.fid && FOODS[e.fid];
+  const frozen = invMoveFor(e.id);
   return `<div class="item" data-id="${esc(e.id)}">
     <span class="nm">${esc(e.name)}</span>
     <span class="qty"><button type="button" class="qtybtn" data-qtyopen="${esc(e.id)}" aria-label="Menge ändern: ${esc(e.name)}">${esc(fmtQ(e.qty))}</button><span>${esc(e.unit || "")}</span></span>
     <button class="del" type="button" data-del="${esc(e.id)}" aria-label="${esc(e.name)} löschen">×</button>
-    <span class="mac">P ${de(e.p, 1)} · KH ${de(e.c, 1)} · F ${de(e.f, 1)} · ${de(e.kcal)} kcal${f ? "" : e.src === "frei" ? " · frei" : ""}</span>
+    <span class="mac">P ${de(e.p, 1)} · KH ${de(e.c, 1)} · F ${de(e.f, 1)} · ${de(e.kcal)} kcal${f ? "" : e.src === "frei" ? " · frei" : ""}${frozen ? ` · <span class="inv-tag">❄ aus Vorrat</span>` : ""}</span>
   </div>`;
 }
 function makeEntry(meal, fid, qty, unit, src){
@@ -775,10 +834,15 @@ function ensureDayStored(){
   // Tagestyp und Phase gehören zu jedem Tag mit Einträgen ins Sheet
   if(!days[curDate]){ const d = dayInfo(curDate); queue({t: "day", date: curDate, type: d.type, phase: d.phase, note: d.note}); }
 }
-function addPreset(pid){
+function addPreset(pid, frozen){
   const p = PRESETS.find(x => x.id === pid); if(!p) return;
+  const invFid = (p.items.find(([fid]) => isInvFood(fid)) || [])[0];
+  if(invFid && frozen === undefined){
+    if(invCat(invFid) === "Fleisch"){ askFrozen(invFid, fr => addPreset(pid, fr)); return; }
+    frozen = true; // Gemüse kommt immer aus dem Vorrat
+  }
   const di = dayInfo(curDate);
-  let n = 0;
+  let n = 0, invEntry = null;
   p.items.forEach(([fid, q, u]) => {
     const qty = q === "rice" ? RICE[di.phase][di.type] : q;
     if(!qty) return;
@@ -790,16 +854,20 @@ function addPreset(pid){
     const e = makeEntry(p.meal, fid, qty, u, "Vorlage"); if(!e) return;
     e.ts = Date.now() + n++;
     queue({t: "put", e});
+    if(fid === invFid) invEntry = e;
   });
   ensureDayStored();
+  const left = invEntry && frozen ? invUse(invEntry) : null;
   renderEntry();
-  toast(p.label.replace(/^\+ /, "") + " eingetragen");
+  toast(p.label.replace(/^\+ /, "") + " eingetragen" + (left !== null ? ` · Vorrat noch ${de(left)}` : ""));
 }
 function copyMeal(meal, from){
   let n = 0;
   dayEntries(from).filter(e => e.meal === meal).forEach(src => {
     const e = Object.assign({}, src, {id: newId(), date: curDate, ts: Date.now() + n++});
     queue({t: "put", e});
+    // Gemüse aus dem Vorrat immer abbuchen, Fleisch/Fisch nur, wenn es beim Original eingefroren war
+    if(isInvFood(e.fid) && (invCat(e.fid) === "Gemüse" || invMoveFor(src.id))) invUse(e);
   });
   ensureDayStored();
   renderEntry();
@@ -824,6 +892,7 @@ function changeQty(id, raw){
 function delEntry(id){
   const e = entries[id]; if(!e) return;
   queue({t: "del", id});
+  const m = invMoveFor(id); if(m) queue({t: "movdel", id: m.id}); // Packung zurück in den Vorrat
   renderEntry();
   toast(e.name + " gelöscht");
 }
@@ -986,7 +1055,14 @@ function openAmount(meal, fid){
   $("aOk").onclick = () => {
     const q = num($("aQty").value); if(!(q > 0)) return;
     const e = makeEntry(meal, fid, q, unit, "Datenbank");
-    queue({t: "put", e}); ensureDayStored(); closeDlg(); renderEntry(); toast(f.name + " eingetragen");
+    const done = frozen => {
+      queue({t: "put", e}); ensureDayStored();
+      const left = frozen ? invUse(e) : null;
+      closeDlg(); renderEntry(); toast(f.name + " eingetragen" + (left !== null ? ` · Vorrat noch ${de(left)}` : ""));
+    };
+    if(!isInvFood(fid)) done(false);
+    else if(invCat(fid) === "Gemüse") done(true);
+    else askFrozen(fid, done);
   };
 }
 function openFree(meal){
@@ -1009,7 +1085,124 @@ function openFree(meal){
 }
 
 /* ======================================================================
-   Reiter 2: Analyse
+   Gefrier-Vorrat
+   ====================================================================== */
+function invItems(){
+  const out = {};
+  INV_DEFAULT.forEach(([id, name, cat]) => out[id] = {id, name, cat, start: 0});
+  Object.values(extraInv).forEach(i => out[i.id] = Object.assign({start: 0}, i));
+  Object.values(inv.moves).forEach(m => { if(!out[m.fid]) out[m.fid] = {id: m.fid, name: m.name || m.fid, cat: m.cat || "Gemüse", start: 0}; });
+  Object.values(inv.items).forEach(i => out[i.id] = Object.assign({}, out[i.id] || {}, i, {cat: i.cat || (out[i.id] || {}).cat || "Gemüse"}));
+  return out;
+}
+function invStock(){
+  const st = {};
+  Object.values(invItems()).forEach(i => st[i.id] = i.start || 0);
+  Object.values(inv.moves).forEach(m => { st[m.fid] = (st[m.fid] || 0) + (m.kind === "use" ? -m.qty : m.qty); });
+  return st;
+}
+function isInvFood(fid){ return !!fid && !!invItems()[fid]; }
+function invCat(fid){ const i = invItems()[fid]; return i ? i.cat : ""; }
+function invMoveFor(eid){ return Object.values(inv.moves).find(m => m.eid === eid && m.kind === "use") || null; }
+function invUse(e){ // eine Packung für diesen Eintrag aus dem Vorrat nehmen; gibt den Restbestand zurück
+  const it = invItems()[e.fid]; if(!it) return null;
+  queue({t: "mov", m: {id: "use-" + e.id, date: e.date, fid: it.id, name: it.name, cat: it.cat, qty: 1, kind: "use", eid: e.id}});
+  return invStock()[it.id];
+}
+function askFrozen(fid, cb){
+  const it = invItems()[fid], left = invStock()[fid] || 0;
+  openDlg(`<div class="dlg-head"><h2>${esc(it.name)}</h2><button type="button" data-close>Abbrechen</button></div>
+    <div class="dlg-body frozen-q">
+      <p class="fnote">Eingefroren oder frisch gekauft? Eingefroren nimmt eine Packung aus dem Vorrat (noch ${de(left)}).</p>
+      <button class="primary" type="button" data-frozen="1">❄ Eingefroren</button>
+      <button class="secondary" type="button" data-frozen="0">Frisch gekauft</button>
+    </div><div></div>`);
+  $("dlgIn").querySelectorAll("[data-frozen]").forEach(b => b.onclick = ev => { ev.stopPropagation(); closeDlg(); cb(b.dataset.frozen === "1"); });
+}
+
+/* ======================================================================
+   Reiter 2: Einkauf
+   ====================================================================== */
+function renderShop(){
+  const items = invItems(), st = invStock();
+  const date = shopDate || todayISO();
+  const total = Object.values(cart).reduce((a, n) => a + n, 0);
+  let h = `<div class="shop">`;
+  if(invServer === false) h += `<div class="banner err" style="margin-top:0"><div>Das Apps Script im Sheet kennt den Vorrat noch nicht. Einkäufe und Verbrauch bleiben auf dem iPhone und werden übertragen, sobald das Script aktualisiert ist (neue Version bereitstellen).</div></div>`;
+  h += `<div class="panel"><h2>Einkauf eintragen</h2>
+    <p class="sub">Packungen je Sorte, die du gekauft und eingefroren hast. Frisch Gekauftes, das du gleich isst, nicht hier eintragen.</p>
+    <div class="range"><input type="date" id="shopDate" value="${date}" max="${todayISO()}" aria-label="Einkaufsdatum"></div>`;
+  for(const [ck, cl] of INV_CATS){
+    const list = Object.values(items).filter(i => i.cat === ck).sort((a, b) => a.name.localeCompare(b.name, "de"));
+    if(!list.length) continue;
+    h += `<div><span class="gl" style="display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:8px 0 2px">${esc(cl)}</span>`;
+    list.forEach(i => {
+      const n = cart[i.id] || 0, s = st[i.id] || 0;
+      h += `<div class="invrow"><span class="nm">${esc(i.name)}</span>
+        <span class="st">Vorrat <span class="${s <= INV_LOW ? "low" : ""}">${de(s)}</span> · <button type="button" data-invfix="${esc(i.id)}">korrigieren</button></span>
+        <span class="stepper"><button type="button" data-shopdec="${esc(i.id)}" aria-label="${esc(i.name)} weniger">−</button><span class="${n ? "on" : ""}">${n}</span><button type="button" data-shopinc="${esc(i.id)}" aria-label="${esc(i.name)} mehr">+</button></span></div>`;
+    });
+    h += `</div>`;
+  }
+  h += `<button class="linkbtn" type="button" id="newInvItem" style="justify-self:start">+ Neue Sorte</button>
+    <button class="primary" type="button" id="shopSave"${total ? "" : " disabled"}>${total ? `Einkauf speichern · ${total} ${total === 1 ? "Packung" : "Packungen"}` : "Einkauf speichern"}</button></div>`;
+
+  const buys = Object.values(inv.moves).filter(m => m.kind === "buy").sort((a, b) => b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id))).slice(0, 12);
+  if(buys.length){
+    h += `<div class="panel"><h2>Letzte Einkäufe</h2><table class="tbl"><tbody>${buys.map(m => `<tr><td>${wd(m.date)} ${shortDE(m.date)}</td><td>${esc((items[m.fid] || {}).name || m.name)}</td><td class="n">${de(m.qty)}</td><td class="n"><button class="del" type="button" data-movdel="${esc(m.id)}" aria-label="Einkauf löschen">×</button></td></tr>`).join("")}</tbody></table></div>`;
+  }
+  h += `</div>`;
+  $("pShop").innerHTML = h;
+}
+function shopStep(fid, d){ cart[fid] = Math.max(0, (cart[fid] || 0) + d); if(!cart[fid]) delete cart[fid]; renderShop(); }
+function saveShop(){
+  const items = invItems(), date = shopDate || todayISO();
+  let n = 0, k = 0;
+  Object.entries(cart).forEach(([fid, q]) => {
+    const it = items[fid]; if(!it || !(q > 0)) return;
+    queue({t: "mov", m: {id: "buy-" + newId(), date, fid, name: it.name, cat: it.cat, qty: q, kind: "buy", eid: ""}});
+    n += q; k++;
+  });
+  cart = {}; extraInv = {};
+  renderShop();
+  toast(`Einkauf gespeichert: ${n} ${n === 1 ? "Packung" : "Packungen"}`);
+}
+function delMove(id){ const m = inv.moves[id]; if(!m) return; queue({t: "movdel", id}); render(); toast("Einkauf gelöscht"); }
+function openInvFix(fid){
+  const it = invItems()[fid], s = invStock()[fid] || 0;
+  openDlg(`<div class="dlg-head"><h2>${esc(it.name)}</h2><button type="button" data-close>Abbrechen</button></div>
+    <div class="dlg-body form">
+      <label>Tatsächlicher Bestand (Packungen)<input id="fixQty" inputmode="numeric" value="${s}"></label>
+      <p class="fnote">Die App trägt die Differenz als Korrektur in „Lagerbewegungen“ ein.</p>
+    </div>
+    <div class="dlg-foot"><button class="primary" type="button" id="fixOk">Übernehmen</button></div>`);
+  $("fixOk").onclick = () => {
+    const q = num($("fixQty").value); if(q === null || q < 0) return;
+    const d = q - s;
+    if(d) queue({t: "mov", m: {id: "fix-" + newId(), date: todayISO(), fid, name: it.name, cat: it.cat, qty: d, kind: "fix", eid: ""}});
+    closeDlg(); render(); toast(`${it.name}: Bestand ${de(q)}`);
+  };
+}
+function openNewInvItem(){
+  openDlg(`<div class="dlg-head"><h2>Neue Sorte</h2><button type="button" data-close>Abbrechen</button></div>
+    <div class="dlg-body form">
+      <label>Name<input id="niName" type="text" placeholder="z. B. Gemüsepfanne Mediterranea" autocomplete="off"></label>
+      <label>Kategorie<select id="niCat">${INV_CATS.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>
+      <p class="fnote">Die Sorte erscheint im Inventar, sobald du den Einkauf speicherst. Damit sie beim Abendessen automatisch abgebucht wird, braucht sie noch ein passendes Lebensmittel mit Chip (sag Claude Bescheid).</p>
+    </div>
+    <div class="dlg-foot"><button class="primary" type="button" id="niOk">Anlegen</button></div>`);
+  $("niOk").onclick = () => {
+    const name = $("niName").value.trim(); if(!name){ $("niName").focus(); return; }
+    const id = "inv_" + name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40);
+    extraInv[id] = {id, name, cat: $("niCat").value};
+    cart[id] = cart[id] || 1;
+    closeDlg(); renderShop();
+  };
+  setTimeout(() => $("niName").focus(), 50);
+}
+
+/* ======================================================================
+   Reiter 3: Analyse
    ====================================================================== */
 function tileHTML(label, v, rng, unit){
   const st = v ? status(v, rng) : "";
@@ -1019,8 +1212,9 @@ function tileHTML(label, v, rng, unit){
 function renderAna(){
   let h = `<div class="ana"><div class="seg" role="group" aria-label="Ansicht" style="justify-self:start">
       <button type="button" data-ana="day" aria-pressed="${anaMode === "day"}">Tag</button>
-      <button type="button" data-ana="range" aria-pressed="${anaMode === "range"}">Zeitraum</button></div>`;
-  h += anaMode === "day" ? anaDay() : anaRangeHTML();
+      <button type="button" data-ana="range" aria-pressed="${anaMode === "range"}">Zeitraum</button>
+      <button type="button" data-ana="inv" aria-pressed="${anaMode === "inv"}">Vorrat</button></div>`;
+  h += anaMode === "day" ? anaDay() : anaMode === "inv" ? anaInv() : anaRangeHTML();
   h += `</div>`;
   $("pAna").innerHTML = h;
 }
@@ -1062,6 +1256,45 @@ function anaDay(){
   // Lebensmittel mit dem meisten Protein
   const top = list.slice().sort((a, b) => b.p - a.p).slice(0, 5);
   h += `<div class="panel"><h2>Top-Proteinquellen</h2><table class="tbl"><tbody>${top.map(e => `<tr><td>${esc(e.name)}</td><td class="n">${de(e.p, 1)} g</td></tr>`).join("")}</tbody></table></div>`;
+  return h;
+}
+function anaInv(){
+  const items = invItems(), st = invStock(), moves = Object.values(inv.moves);
+  const since = n => addDays(todayISO(), -(n - 1));
+  const sumK = (kind, from, cat) => moves.filter(m => m.kind === kind && m.date >= from && (!cat || (items[m.fid] || {}).cat === cat)).reduce((a, m) => a + m.qty, 0);
+  const stockCat = cat => Object.values(items).filter(i => i.cat === cat).reduce((a, i) => a + Math.max(0, st[i.id] || 0), 0);
+  const from30 = since(30);
+  let h = `<div class="tiles">
+    <div class="tile"><span class="k">Gemüse im Vorrat</span><span class="v">${de(stockCat("Gemüse"))}<small>Pck.</small></span><span class="d">${de(sumK("use", from30, "Gemüse"))} verbraucht in 30 Tagen</span></div>
+    <div class="tile"><span class="k">Fleisch & Fisch</span><span class="v">${de(stockCat("Fleisch"))}<small>Pck.</small></span><span class="d">${de(sumK("use", from30, "Fleisch"))} verbraucht in 30 Tagen</span></div>
+    <div class="tile"><span class="k">Eingekauft</span><span class="v">${de(sumK("buy", from30))}<small>Pck.</small></span><span class="d">letzte 30 Tage</span></div>
+    <div class="tile"><span class="k">Abendessen aus Vorrat</span><span class="v">${de(new Set(moves.filter(m => m.kind === "use" && m.date >= from30).map(m => m.date)).size)}<small>Tage</small></span><span class="d">letzte 30 Tage</span></div>
+  </div>`;
+  // Reichweite = Bestand / Ø-Verbrauch pro Tag (über die Tage seit der ersten Bewegung, max. 30)
+  const first = moves.reduce((a, m) => m.date < a ? m.date : a, todayISO());
+  const spanDays = Math.max(7, Math.min(30, Math.round((isoMs(todayISO()) - isoMs(first < from30 ? from30 : first)) / 86400000) + 1));
+  for(const [ck, cl] of INV_CATS){
+    const list = Object.values(items).filter(i => i.cat === ck && ((st[i.id] || 0) !== 0 || moves.some(m => m.fid === i.id)));
+    if(!list.length) continue;
+    list.sort((a, b) => (st[b.id] || 0) - (st[a.id] || 0) || a.name.localeCompare(b.name, "de"));
+    h += `<div class="panel"><h2>${esc(cl)}</h2><table class="tbl"><thead><tr><th>Sorte</th><th class="n">Bestand</th><th class="n">30 T</th><th class="n">Reicht</th></tr></thead><tbody>
+      ${list.map(i => {
+        const s = st[i.id] || 0, used = moves.filter(m => m.fid === i.id && m.kind === "use" && m.date >= from30).reduce((a, m) => a + m.qty, 0);
+        const reach = used ? Math.floor(s / (used / spanDays)) : null;
+        return `<tr><td>${esc(i.name)}</td><td class="n" style="color:var(--${s <= INV_LOW ? "amber" : "ink"})">${de(s)}</td><td class="n">${de(used)}</td><td class="n">${s <= 0 ? "leer" : reach === null ? "–" : de(reach) + " T"}</td></tr>`;
+      }).join("")}
+    </tbody></table></div>`;
+  }
+  // Verbrauch je Woche (letzte 8 Wochen, Wochen ab Montag)
+  const monday = iso => { const d = new Date(isoMs(iso)).getDay(); return addDays(iso, -((d + 6) % 7)); };
+  const weeks = []; for(let i = 7; i >= 0; i--) weeks.push(addDays(monday(todayISO()), -7 * i));
+  const wk = weeks.map(w => ({w, g: 0, f: 0}));
+  moves.filter(m => m.kind === "use").forEach(m => { const x = wk.find(o => o.w === monday(m.date)); if(x){ if((items[m.fid] || {}).cat === "Fleisch") x.f += m.qty; else x.g += m.qty; } });
+  const mx = Math.max(1, ...wk.map(x => x.g + x.f));
+  h += `<div class="panel"><h2>Verbrauch pro Woche</h2><div class="wbars">${wk.map(x => `<div class="wbar"><span>ab ${shortDE(x.w)}</span><span class="b"><i style="width:${x.g / mx * 100}%;background:var(--c-p)"></i><i style="width:${x.f / mx * 100}%;background:var(--c-f)"></i></span><span class="n">${de(x.g + x.f)}</span></div>`).join("")}</div>
+    <div class="legend"><span><i style="background:var(--c-p)"></i>Gemüse</span><span><i style="background:var(--c-f)"></i>Fleisch & Fisch</span></div>
+    <p class="sub">Zählt Packungen, die beim Eintragen aus dem Vorrat genommen wurden. Bestand im Sheet: Blatt „Inventar“.</p></div>`;
+  if(invServer === false) h += `<div class="banner err" style="margin-top:0"><div>Das Apps Script ist noch nicht aktualisiert. Die Zahlen hier enthalten nur, was auf diesem iPhone eingetragen wurde.</div></div>`;
   return h;
 }
 function dayTips(t, tg, di, list){
@@ -1157,7 +1390,7 @@ function niceTicks(max){
 }
 
 /* ======================================================================
-   Reiter 3: Info
+   Reiter 4: Info
    ====================================================================== */
 function renderInfo(){
   const ph = dayInfo(todayISO()).phase;
@@ -1336,6 +1569,12 @@ document.addEventListener("click", ev => {
   else if(d.range){ anaRange = d.range === "custom" ? "custom" : Number(d.range); LS.set("anaRange", anaRange); renderAna(); }
   else if(d.goto){ curDate = d.goto; anaMode = "day"; LS.set("anaMode", anaMode); renderAna(); window.scrollTo(0, 0); }
   else if(d.editfood) openFoodEdit(d.editfood);
+  else if(d.shopinc) shopStep(d.shopinc, 1);
+  else if(d.shopdec) shopStep(d.shopdec, -1);
+  else if(d.invfix) openInvFix(d.invfix);
+  else if(d.movdel) delMove(d.movdel);
+  else if(t.id === "shopSave") saveShop();
+  else if(t.id === "newInvItem") openNewInvItem();
   else if(t.id === "newFood") openFoodEdit(null);
 });
 document.addEventListener("change", ev => {
@@ -1346,6 +1585,7 @@ document.addEventListener("change", ev => {
   else if(t.id === "dPhase"){ setPhase(t.value); renderEntry(); toast("Phase: " + PHASE_NAME[t.value]); }
   else if(t.id === "phaseSel"){ setPhase(t.value, todayISO()); renderInfo(); toast("Phase heute: " + PHASE_NAME[t.value]); }
   else if(t.id === "rFrom" || t.id === "rTo"){ anaFrom = $("rFrom").value; anaTo = $("rTo").value; renderAna(); }
+  else if(t.id === "shopDate"){ shopDate = t.value || null; }
 });
 document.addEventListener("keydown", ev => { if(ev.key === "Enter" && ev.target.dataset && ev.target.dataset.qty) ev.target.blur(); });
 $("refresh").onclick = sync;
