@@ -329,7 +329,7 @@ details.sec[open] > summary::after{content:"－"}
 
 <script>
 "use strict";
-const APP_VERSION = "v53";
+const APP_VERSION = "v54";
 
 /* ======================================================================
    Stammdaten: Lebensmittel (Werte je 100 g bzw. 100 ml), Vorlagen, Ziele
@@ -373,6 +373,7 @@ const DEFAULT_FOODS = [
   F("hepafast", "Bodymed Hepafast Vanille (Pulver)", "Milchprodukte & Shakes", "100 g", 360, 38, 30, 6, [["Portion", 33]], [1, "Portion"], "Schätzwert, mit Packung abgleichen."),
   F("blaubeeren", "Blaubeeren (TK)", "Obst, Nüsse & Getreide", "100 g", 57, 0.7, 12, 0.3, [["Handvoll", 60]], [100, "g"]),
   F("banane", "Banane", "Obst, Nüsse & Getreide", "100 g", 95, 1.2, 21, 0.2, [["Stück", 120]], [1, "Stück"], "Stück = essbarer Anteil."),
+  F("mandarine", "Mandarine", "Obst, Nüsse & Getreide", "100 g", 46, 0.7, 10.1, 0.3, [["g mit Schale", 0.75], ["Stück", 75]], [120, "g mit Schale"], "Abgewogen eintragen: Einheit „g“ = ohne Schale (netto), „g mit Schale“ = Gewicht samt Schale, davon zählen ca. 75 % als essbarer Anteil (z. B. 140 g mit Schale ≈ 105 g Mandarine ≈ 48 kcal). Stück = mittlere Mandarine, ca. 75 g ohne Schale (≈ 100 g mit Schale)."),
   F("clementine", "Clementine", "Obst, Nüsse & Getreide", "100 g", 47, 0.9, 9.5, 0.2, [["klein", 50], ["mittel", 70], ["groß", 90]], [2, "mittel"], "Stück = essbarer Anteil ohne Schale: klein ca. 50 g (≈ 24 kcal), mittel ca. 70 g (≈ 33 kcal), groß ca. 90 g (≈ 42 kcal). Mit Schale wiegt eine mittlere Clementine etwa 90–100 g."),
   F("haferflocken", "Haferflocken", "Obst, Nüsse & Getreide", "100 g", 372, 13.5, 59, 7, [["EL", 10]], [40, "g"]),
   F("walnuesse", "Walnüsse", "Obst, Nüsse & Getreide", "100 g", 680, 15, 7, 65, [["Handvoll", 25]], [30, "g"]),
@@ -573,6 +574,8 @@ function allFoods(){
 }
 let FOODS = allFoods();
 function baseUnit(f){ return f.per === "100 ml" ? "ml" : "g"; }
+function isGramUnit(u){ return u === "g" || u === "ml" || /^(g|ml) /.test(String(u || "")); }
+function unitLabel(f, n, g){ return g === 1 ? "" : /^(g|ml) /.test(n) ? ` (≈ ${de(g * 100)} % netto)` : ` (${de(g, 1)} ${baseUnit(f)})`; }
 function unitGrams(f, unit){ if(!unit || unit === baseUnit(f)) return 1; const u = f.units.find(x => x[0] === unit); return u ? u[1] : null; }
 function macrosFor(f, qty, unit){
   const g = unitGrams(f, unit); const amt = (qty || 0) * (g || 0) / 100;
@@ -943,7 +946,7 @@ const WHEEL_ROW = 40;
 function fmtQ(v){ return String(Math.round((v || 0) * 100) / 100).replace(".", ","); }
 function wheelValues(unit, cur){
   const u = String(unit || ""), vals = [];
-  if(u === "g"){ for(let v = 5; v <= 100; v += 5) vals.push(v); for(let v = 110; v <= 1000; v += 10) vals.push(v); }
+  if(u === "g" || /^g /.test(u)){ for(let v = 5; v <= 100; v += 5) vals.push(v); for(let v = 110; v <= 1000; v += 10) vals.push(v); }
   else if(u === "ml"){ for(let v = 10; v <= 1500; v += 10) vals.push(v); }
   else {
     const step = /^Gr\./.test(u) || u === "Ei" ? 1 : /Flasche/.test(u) ? 0.25 : 0.5;
@@ -1001,7 +1004,7 @@ function openQtyPicker(id){
   openDlg(`<div class="dlg-head"><h2>${esc(e.name)}</h2><button type="button" data-close>Abbrechen</button></div>
     <div class="dlg-body form">
       ${qtyPickerHTML("q")}
-      ${units ? `<div class="units" id="qUnits">${units.map(([n, g]) => `<button type="button" data-unit="${esc(n)}" aria-pressed="${n === unit}">${esc(n)}${g !== 1 ? ` (${de(g, 1)} ${baseUnit(f)})` : ""}</button>`).join("")}</div>` : ""}
+      ${units ? `<div class="units" id="qUnits">${units.map(([n, g]) => `<button type="button" data-unit="${esc(n)}" aria-pressed="${n === unit}">${esc(n)}${unitLabel(f, n, g)}</button>`).join("")}</div>` : ""}
       <div class="preview" id="qPrev"></div>
     </div>
     <div class="dlg-foot"><button class="primary" type="button" id="qOk">Übernehmen</button></div>`);
@@ -1014,7 +1017,7 @@ function openQtyPicker(id){
     const nu = b.dataset.unit; if(nu === unit) return;
     // gleiche Menge in der neuen Einheit, auf das Raster gerundet (g: 5er, sonst 0,5er)
     const grams = (num($("qQty").value) || 0) * unitGrams(f, unit);
-    const raw = grams / unitGrams(f, nu), st = nu === baseUnit(f) ? 5 : 0.5;
+    const raw = grams / unitGrams(f, nu), st = isGramUnit(nu) ? 5 : 0.5;
     unit = nu;
     qp.unit(unit, Math.max(st, Math.round(raw / st) * st));
     $("qUnits").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.unit === unit));
@@ -1031,13 +1034,13 @@ function openAmount(meal, fid){
   const f = FOODS[fid];
   let unit = f.def ? f.def[1] : baseUnit(f);
   if(!unitGrams(f, unit)) unit = baseUnit(f);
-  let qty = f.def && f.def[1] === unit ? f.def[0] : unit === baseUnit(f) ? 100 : 1;
+  let qty = f.def && f.def[1] === unit ? f.def[0] : isGramUnit(unit) ? 100 : 1;
   const units = [[baseUnit(f), 1], ...f.units];
   openDlg(`<div class="dlg-head"><h2>${esc(f.name)}</h2><button type="button" data-back="${meal}">Zurück</button></div>
     <div class="dlg-body form">
       <p class="fnote">${foodMacroLine(f)}${f.note ? "<br>" + esc(f.note) : ""}</p>
       ${qtyPickerHTML("a")}
-      <div class="units" id="aUnits">${units.map(([n, g]) => `<button type="button" data-unit="${esc(n)}" aria-pressed="${n === unit}">${esc(n)}${g !== 1 ? ` (${de(g, 1)} ${baseUnit(f)})` : ""}</button>`).join("")}</div>
+      <div class="units" id="aUnits">${units.map(([n, g]) => `<button type="button" data-unit="${esc(n)}" aria-pressed="${n === unit}">${esc(n)}${unitLabel(f, n, g)}</button>`).join("")}</div>
       <div class="preview" id="aPrev"></div>
     </div>
     <div class="dlg-foot"><button class="primary" type="button" id="aOk">Hinzufügen</button></div>`);
@@ -1048,7 +1051,7 @@ function openAmount(meal, fid){
     const b = ev.target.closest("[data-unit]"); if(!b) return;
     const nu = b.dataset.unit; if(nu === unit) return;
     unit = nu;
-    qp.unit(unit, unit === baseUnit(f) ? (f.def && f.def[1] === unit ? f.def[0] : 100) : 1);
+    qp.unit(unit, isGramUnit(unit) ? (f.def && f.def[1] === unit ? f.def[0] : 100) : 1);
     $("aUnits").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.unit === unit));
     upd();
   };
