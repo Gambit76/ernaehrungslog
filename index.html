@@ -329,7 +329,7 @@ details.sec[open] > summary::after{content:"－"}
 
 <script>
 "use strict";
-const APP_VERSION = "v55";
+const APP_VERSION = "v56";
 
 /* ======================================================================
    Stammdaten: Lebensmittel (Werte je 100 g bzw. 100 ml), Vorlagen, Ziele
@@ -409,8 +409,8 @@ const DEFAULT_FOODS = [
   F("colazero", "Cola Zero", "Getränke", "100 ml", 0.3, 0, 0, 0, [["Dose", 330], ["Flasche", 500]], [500, "ml"], "Nicht nach 16–17 Uhr.")
 ];
 
-// Reis-Menge (roh, g) je Phase und Tagestyp für die Abend-Vorlagen
-const RICE = {bulk: {train: 130, gravel: 130, rest: 80}, erhaltung: {train: 100, gravel: 110, rest: 70}, diaet: {train: 70, gravel: 80, rest: 40}};
+// Reis-Menge (roh, g) je Phase und Tagestyp für die Abend-Vorlagen. Nie mehr als 100 g pro Mahlzeit (Vorgabe Sascha).
+const RICE = {bulk: {train: 100, gravel: 100, rest: 80}, erhaltung: {train: 100, gravel: 100, rest: 70}, diaet: {train: 70, gravel: 80, rest: 40}};
 const MEALS = [["fruehstueck", "Frühstück"], ["mittag", "Mittag"], ["snack", "Snacks & Getränke"], ["abend", "Abend"]];
 const MEAL_NAME = Object.fromEntries(MEALS);
 // Gruppen je Mahlzeit: "Basis" = Grundmahlzeit (mehrere Zutaten), "+" = einzelne Bausteine.
@@ -1312,8 +1312,7 @@ function dayTips(t, tg, di, list){
   const kGap = tg.kcal[0] - t.kcal;
   if(kGap > 150){
     if(di.phase === "bulk"){
-      const rice = Math.round(kGap / 3.5 / 10) * 10;
-      out.push(`<b>Kalorien:</b> noch ${de(kGap)} kcal bis zum Lean-Bulk-Ziel – z. B. ca. ${rice} g Reis (roh) extra, Haferflocken oder eine Banane plus 30 g Nüsse.`);
+      out.push(`<b>Kalorien:</b> noch ${de(kGap)} kcal bis zum Lean-Bulk-Ziel – z. B. Haferflocken, Kartoffeln oder eine Banane plus 30 g Nüsse.`);
     }else out.push(`<b>Kalorien:</b> noch ${de(kGap)} kcal Spielraum.`);
   }else if(t.kcal > tg.kcal[1] + 150){
     out.push(`<b>Kalorien:</b> ${de(t.kcal - tg.kcal[1])} kcal über dem Ziel. Kein Drama – im Wochenschnitt zählt es.`);
